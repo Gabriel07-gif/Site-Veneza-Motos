@@ -411,20 +411,20 @@ body[data-theme="dark"] .btn-outline:hover {
    Disparam quando o intro adiciona body.intro-done, para não
    terminarem escondidas atrás do splash. */
 @media (prefers-reduced-motion: no-preference) {
-    body.intro-done .hero-text h1,
-    body.intro-done .hero-text p,
-    body.intro-done .hero-actions,
-    body.intro-done .hero-highlights,
-    body.intro-done .hero-trust,
-    body.intro-done .hero-image {
+    html:not(.intro-seen) body.intro-done .hero-text h1,
+    html:not(.intro-seen) body.intro-done .hero-text p,
+    html:not(.intro-seen) body.intro-done .hero-actions,
+    html:not(.intro-seen) body.intro-done .hero-highlights,
+    html:not(.intro-seen) body.intro-done .hero-trust,
+    html:not(.intro-seen) body.intro-done .hero-image {
         animation: heroEnter 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    body.intro-done .hero-text p     { animation-delay: 0.1s; }
-    body.intro-done .hero-actions    { animation-delay: 0.2s; }
-    body.intro-done .hero-highlights { animation-delay: 0.3s; }
-    body.intro-done .hero-trust      { animation-delay: 0.4s; }
-    body.intro-done .hero-image      { animation-delay: 0.25s; }
+    html:not(.intro-seen) body.intro-done .hero-text p     { animation-delay: 0.1s; }
+    html:not(.intro-seen) body.intro-done .hero-actions    { animation-delay: 0.2s; }
+    html:not(.intro-seen) body.intro-done .hero-highlights { animation-delay: 0.3s; }
+    html:not(.intro-seen) body.intro-done .hero-trust      { animation-delay: 0.4s; }
+    html:not(.intro-seen) body.intro-done .hero-image      { animation-delay: 0.25s; }
 
 }
 

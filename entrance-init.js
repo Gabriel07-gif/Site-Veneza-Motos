@@ -4,4 +4,15 @@
    Se este arquivo não carregar por qualquer motivo, a classe nunca é
    adicionada e todo o conteúdo ".entrance" permanece visível (opacity:1),
    o site continua 100% utilizável. */
-document.documentElement.classList.add('has-js-anim');
+(function () {
+    var root = document.documentElement;
+    var introSeen = false;
+
+    try {
+        introSeen = sessionStorage.getItem('veneza_intro_seen') === '1';
+    } catch (e) {
+        // Se o armazenamento estiver bloqueado, a navegação continua utilizável.
+    }
+
+    root.classList.add(introSeen ? 'intro-seen' : 'has-js-anim');
+})();

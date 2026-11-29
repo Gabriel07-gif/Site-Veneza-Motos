@@ -527,6 +527,11 @@ function initHeroEntrance() {
     const entranceEls = document.querySelectorAll(".entrance");
     if (!entranceEls.length) return;
 
+    if (document.documentElement.classList.contains("intro-seen")) {
+        entranceEls.forEach((el) => el.classList.add("entrance-in"));
+        return;
+    }
+
     let revealed = false;
     const reveal = () => {
         if (revealed) return;
@@ -541,7 +546,7 @@ function initHeroEntrance() {
     };
 
     const introOverlay = document.getElementById("intro-overlay");
-    if (introOverlay) {
+    if (introOverlay && !document.body.classList.contains("intro-done")) {
         // Só revela o hero quando a intro (mobile ou desktop) for dispensada,
         // para o usuário realmente ver a cascata em vez de ela acontecer
         // escondida atrás da splash. Timeout de segurança caso o evento

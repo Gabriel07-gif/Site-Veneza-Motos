@@ -38,6 +38,14 @@
 
     if (!overlay) return; // Guard
 
+    // A classe é definida cedo por entrance-init.js. Não inicia vídeo,
+    // partículas ou bloqueio de rolagem quando a apresentação já foi vista.
+    if (document.documentElement.classList.contains('intro-seen')) {
+        overlay.remove();
+        document.body.classList.add('intro-done');
+        return;
+    }
+
     /* ── Audio Engine (Web Audio API Synthesizer) ── */
     function initAudio() {
         if (!audioCtx) {
@@ -302,27 +310,23 @@
         overlay.classList.add('hide');
         document.body.classList.add('intro-done');
 
+        var video = document.getElementById('intro-bg-video');
+        if (video) video.pause();
+
         var cleanup = function () {
             overlay.style.display = 'none';
             document.body.style.overflow = '';
         };
 
-        overlay.addEventListener('transitionend', cleanup, { once: true });
-        setTimeout(cleanup, 800); // Safety fallback
+        overlay.addEventListener('animationend', function (event) {
+            if (event.target === overlay) cleanup();
+        });
+        setTimeout(cleanup, 950); // Safety fallback
     }
 
-    /* ── Desktop background video: progress bar real + dismiss ao terminar ──
-       O <video> usa o atributo "autoplay" nativo do navegador (mecanismo
-       otimizado pelo próprio browser para começar a tocar o quanto antes,
-       sem depender de timing controlado via JS, que se mostrou pouco
-       confiável: sem "autoplay", alguns navegadores adiam o carregamento
-       real do vídeo até o .play() ser chamado, fazendo a pausa parecer
-       travamento indefinido). O poster já é o quadro exato inicial do
-       vídeo, então a entrada em cena é sempre suave, sem salto visual.
-       Múltiplas camadas de segurança: se o vídeo não existir, falhar ao
-       carregar, ou o autoplay for bloqueado pelo navegador, cai de volta no
-       timer fixo antigo (3.8s) — a foto (#intro-bg) já está por baixo do
-       vídeo no HTML/CSS, então a experiência nunca fica quebrada. */
+    /* O vídeo recebe a fonte somente na primeira entrada em desktop.
+       load() inicia a busca explicitamente; play() mantém o fallback de
+       autoplay. No celular e nos retornos, o MP4 não é baixado. */
     function initDesktopVideo() {
         var REVEAL_DELAY = 900; // ms cobertos pela tela de carregamento
         var video = document.getElementById('intro-bg-video');
@@ -380,9 +384,16 @@
             useFixedFallback();
         });
 
-        // O vídeo toca por baixo desde já (autoplay nativo, confiável); a
-        // tela de carregamento só esconde o trecho inicial "parado" dele.
-        setTimeout(revealScene, REVEAL_DELAY);
+        video.addEventListener('playing', function () {
+            setTimeout(revealScene, REVEAL_DELAY);
+        }, { once: true });
+
+        var source = video.querySelector('source[data-src]');
+        if (source) {
+            source.src = source.dataset.src;
+            video.preload = 'auto';
+            video.load();
+        }
 
         var playPromise = video.play();
         if (playPromise && typeof playPromise.catch === 'function') {
@@ -397,6 +408,12 @@
 
     /* ── Init & Setup ────────────────────────────── */
     function init() {
+        // Registra no início, inclusive se o visitante recarregar durante a intro.
+        try {
+            sessionStorage.setItem('veneza_intro_seen', '1');
+        } catch (e) {
+            // Storage pode estar indisponível em navegação restrita.
+        }
         document.body.style.overflow = 'hidden';
 
         resizeCanvas();
@@ -408,8 +425,10 @@
         initParticles();
         drawParticles();
 
-        sceneStartTime = performance.now();
-        updateProgressBars();
+        if (isMobile) {
+            sceneStartTime = performance.now();
+            updateProgressBars();
+        }
 
         // Control button events
         var skipDesktopBtn = document.getElementById('intro-skip-desktop');

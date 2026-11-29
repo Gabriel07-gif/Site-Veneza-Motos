@@ -24,6 +24,11 @@
     opacity: 1;
 }
 
+/* Decidido no <head>, antes da primeira pintura, para não piscar ao voltar. */
+html.intro-seen #intro-overlay {
+    display: none;
+}
+
 #intro-overlay.hide {
     animation: introExit 0.9s cubic-bezier(0.76, 0, 0.24, 1) forwards;
 }
